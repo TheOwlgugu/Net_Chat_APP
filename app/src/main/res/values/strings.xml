@@ -1,0 +1,59 @@
+<resources>
+    <string name="app_name">NetChat</string>
+    <string name="app_tagline">局域网聊天 · 同一热点下自动发现</string>
+
+    <string name="discovery_starting">正在开启设备发现…</string>
+    <string name="discovery_ready">本机 %1$s · UDP %2$d</string>
+    <string name="discovery_ready_no_ip">UDP %1$d 发现已开启 · 未找到局域网地址</string>
+    <string name="discovery_error_status">设备发现不可用：%1$s</string>
+
+    <string name="nearby_devices">附近设备</string>
+    <string name="nearby_devices_count">附近设备（%1$d）</string>
+    <string name="refresh">重新扫描</string>
+
+    <string name="empty_title">正在寻找附近设备…</string>
+    <string name="empty_subtitle">请让两台手机连接同一个热点，并都打开 NetChat\n稍等几秒，设备会自动出现在这里</string>
+    <string name="empty_error_title">设备发现未启动</string>
+    <string name="empty_error_subtitle">%1$s\n点击“重新扫描”再试一次</string>
+
+    <string name="device_online">在线</string>
+    <string name="device_click_next">已发现 %1$s，聊天申请功能将在下一步接入</string>
+
+    <string name="busy_message">当前有聊天进行中，请稍后再试</string>
+    <string name="requesting_chat">正在向 %1$s 发起聊天请求…</string>
+    <string name="chat_request_title">聊天请求</string>
+    <string name="chat_request_message">%1$s（%2$s）想和你聊天</string>
+    <string name="accept">同意</string>
+    <string name="decline">拒绝</string>
+
+    <string name="chat_input_hint">输入消息…</string>
+    <string name="back_desc">返回</string>
+    <string name="send_desc">发送</string>
+    <string name="image_desc">发送图片</string>
+    <string name="emoji_desc">表情</string>
+    <string name="image_process_failed">图片处理失败，请重试</string>
+    <string name="peer_disconnected">对方已断开连接</string>
+
+    <string-array name="emoji_list">
+        <item>😀</item>
+        <item>😁</item>
+        <item>😂</item>
+        <item>🤣</item>
+        <item>😊</item>
+        <item>😍</item>
+        <item>😘</item>
+        <item>😎</item>
+        <item>🥳</item>
+        <item>😭</item>
+        <item>😡</item>
+        <item>👍</item>
+        <item>👌</item>
+        <item>🙏</item>
+        <item>👏</item>
+        <item>🎉</item>
+        <item>❤️</item>
+        <item>🔥</item>
+        <item>⭐</item>
+        <item>🍀</item>
+    </string-array>
+</resources>
