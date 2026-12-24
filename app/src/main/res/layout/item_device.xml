@@ -1,4 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===== 单个设备条目（首屏 RecyclerView 的 item 布局） =====
+
+  由 DeviceAdapter.onCreateViewHolder 解析、onBindViewHolder 填数据（deviceName / deviceEndpoint）。
+
+  布局思路：
+    卡片（MaterialCardView）
+      └ 横向行： 圆角头像框（手机图标） | 名称 + IP 端口（weight=1） | 在线小圆点 + "在线"
+
+  clickable/focusable + foreground=selectableItemBackground 是"卡片可点"的关键三件套：
+  前两个让整张卡片能接收点击（否则点击只会命中卡片内部有背景的子 View），
+  第三个提供按下时的水波纹反馈（foreground 在卡片上，水波纹才会画在圆角内）。
+-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -17,6 +30,12 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
+        <!--
+          头像：44dp 的方形 FrameLayout + 圆角背景 drawable，
+          内部的 ImageView 用 layout_gravity=center 精确居中。
+          图标设 importantForAccessibility=no：它只是装饰，
+          读屏器应该读"设备名"而不是"手机图标"，避免重复播报。
+        -->
         <FrameLayout
             android:layout_width="44dp"
             android:layout_height="44dp"
@@ -31,6 +50,10 @@
                 android:tint="?attr/colorOnPrimaryContainer" />
         </FrameLayout>
 
+        <!--
+          文字区：width=0dp + weight=1，吃掉中间全部宽度，
+          这样右侧的"在线"标记能稳定贴右，且长设备名会按 ellipsize 截断而非撑破卡片。
+        -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -38,6 +61,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- 设备名（来自 UDP 广播里的 name 字段） -->
             <TextView
                 android:id="@+id/deviceName"
                 android:layout_width="match_parent"
@@ -47,6 +71,7 @@
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurface" />
 
+            <!-- 端点信息，通常显示为 "192.168.1.7:8081" -->
             <TextView
                 android:id="@+id/deviceEndpoint"
                 android:layout_width="match_parent"
@@ -58,6 +83,9 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
+        <!-- 右侧"在线"标记：一个 8dp 的绿色圆点 + 小字。
+             注意这是纯静态展示，并不反映真实心跳；
+             设备从列表里消失的唯一依据是 PeerDiscovery 的 8 秒过期机制。 -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

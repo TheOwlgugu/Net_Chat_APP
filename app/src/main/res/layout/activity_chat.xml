@@ -1,4 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===== 聊天页布局（ChatActivity 的界面） =====
+
+  外层用 LinearLayout(vertical) 而不是 ConstraintLayout，因为这里是一个天然的
+  "上下堆叠、中间吃掉剩余高度"的结构，用 weight 比一堆约束更直观：
+
+    ┌ 顶栏：返回键 + 对方名称/状态
+    │ 消息列表  height=0dp + weight=1   ← 唯一的可伸缩项，占满剩余空间
+    │ 表情面板  visibility=gone（点表情按钮才显示）
+    └ 输入栏：输入框 + 表情/图片/发送
+
+  注意表情面板插在"列表"和"输入栏"之间：它不显示时高度为 0 且不占位（gone），
+  显示时把消息列表压矮，输入栏始终贴底。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/chatRoot"
@@ -8,6 +22,7 @@
     android:orientation="vertical"
     tools:context=".ChatActivity">
 
+    <!-- ========== 顶栏：返回 + 标题（对方设备名）+ 副标题（对方 IP） ========== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -24,6 +39,8 @@
             android:src="@drawable/ic_back"
             android:tint="?attr/colorOnSurface" />
 
+        <!-- 标题区：width=0dp + weight=1，占满返回键右侧的宽度，
+             这样长设备名才会按 ellipsize=end 正确截断，而不是把布局撑宽 -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -31,6 +48,7 @@
             android:layout_weight="1"
             android:orientation="vertical">
 
+            <!-- 对方名称；文本由 ChatActivity 在 onCreate 时按传入的 PeerDevice 填入 -->
             <TextView
                 android:id="@+id/chatTitle"
                 android:layout_width="wrap_content"
@@ -41,6 +59,7 @@
                 android:textColor="?attr/colorOnSurface"
                 android:textStyle="bold" />
 
+            <!-- 副标题：显示对方 IP 等辅助信息 -->
             <TextView
                 android:id="@+id/chatSubtitle"
                 android:layout_width="wrap_content"
@@ -52,6 +71,14 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!--
+      ========== 消息列表 ==========
+      height=0dp + weight=1：整屏里唯一"可伸缩"的元素，横向/纵向剩余空间都给它。
+      条目由 MessageAdapter 按 item_message_left / item_message_right 两种布局渲染。
+
+      clipToPadding=false 让滚动时气泡可以画进顶部/底部 padding，
+      首尾消息滚到边缘时不会被"切掉一截"。
+    -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/messageList"
         android:layout_width="match_parent"
@@ -64,6 +91,12 @@
         android:paddingBottom="8dp"
         android:scrollbars="vertical" />
 
+    <!--
+      ========== 表情面板 ==========
+      默认 gone。点 emojiButton 时切成 visible；内部容器是 wrap_content 且横向排列，
+      所以用 HorizontalScrollView 包一层，表情多了可以左右滑。
+      fillViewport=false：内容比屏幕窄时保持原宽并左对齐，不被强行拉伸。
+    -->
     <HorizontalScrollView
         android:id="@+id/emojiPanel"
         android:layout_width="match_parent"
@@ -72,6 +105,7 @@
         android:scrollbars="none"
         android:visibility="gone">
 
+        <!-- 表情按钮由 ChatActivity 代码动态 addView 进来，XML 里留空容器 -->
         <LinearLayout
             android:id="@+id/emojiContainer"
             android:layout_width="wrap_content"
@@ -81,6 +115,7 @@
             android:padding="8dp" />
     </HorizontalScrollView>
 
+    <!-- ========== 底部输入栏 ========== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -88,6 +123,13 @@
         android:orientation="horizontal"
         android:padding="8dp">
 
+        <!--
+          输入框：
+          - weight=1：占满左侧剩余宽度，右侧三个按钮宽度固定；
+          - inputType=textMultiLine + maxLines=5：支持手动换行，最多长到 5 行后内部滚动；
+          - minHeight=48dp：保证只有一行时也够手指点击；
+          - background 用自定义 drawable（圆角气泡底），所以没有设置任何系统 background。
+        -->
         <EditText
             android:id="@+id/messageInput"
             android:layout_width="0dp"
@@ -106,6 +148,7 @@
             android:textColorHint="?attr/colorOnSurfaceVariant"
             android:textSize="16sp" />
 
+        <!-- 表情：切换 emojiPanel 的显示/隐藏 -->
         <ImageButton
             android:id="@+id/emojiButton"
             android:layout_width="48dp"
@@ -116,6 +159,7 @@
             android:src="@drawable/ic_emoji"
             android:tint="?attr/colorOnSurfaceVariant" />
 
+        <!-- 图片：拉起系统相册（ACTION_GET_CONTENT），选完在 IO 线程压缩再发送 -->
         <ImageButton
             android:id="@+id/imageButton"
             android:layout_width="48dp"
@@ -125,6 +169,7 @@
             android:src="@drawable/ic_image"
             android:tint="?attr/colorOnSurfaceVariant" />
 
+        <!-- 发送：用主色着色，视觉上强调它是主操作 -->
         <ImageButton
             android:id="@+id/sendButton"
             android:layout_width="48dp"

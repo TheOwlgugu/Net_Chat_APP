@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===== 首屏布局：附近设备列表（MainActivity 的界面） =====
+
+  整体结构（从上到下四块，用 ConstraintLayout 串成垂直流）：
+
+    header          ┌ 应用名（大标题）+ 副标题 + statusText（发现服务状态）
+    sectionRow      │ "附近设备 (n)" + 刷新按钮
+    contentFrame    │ 设备列表 RecyclerView  /  空状态提示（两者叠在同一区域）
+                    └
+
+  关键约束思路：
+    - header / sectionRow / contentFrame 都是 layout_width=0dp（= match_constraint），
+      左右都钉在 parent 上，这样才能"撑满宽度且宽度自动适配屏幕"；
+    - contentFrame 的 height=0dp + 上下都钉住（top=sectionRow 底、bottom=parent 底），
+      于是它自动吃掉剩余的全部竖直空间，列表就能滚动而不挤掉头部。
+
+  空状态与列表用 FrameLayout 叠放：MainActivity 通过切换 visibility 在两者间切换，
+  而不是动态 add/remove View，省掉一次布局解析。
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,6 +27,7 @@
     android:background="?attr/colorSurface"
     tools:context=".MainActivity">
 
+    <!-- ========== 顶部信息区：标题 + 副标题 + 发现状态 ========== -->
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="0dp"
@@ -20,6 +40,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <!-- 应用名：?attr/... 都取自 Material3 主题，自动跟随深/浅色模式 -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -28,6 +49,7 @@
             android:textColor="?attr/colorPrimary"
             android:textStyle="bold" />
 
+        <!-- 副标题（如"局域网 · 无需服务器"） -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -36,6 +58,7 @@
             android:textAppearance="?attr/textAppearanceBodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
+        <!-- statusText：由 MainActivity 动态写入，如"正在搜索… / 发现 3 台设备" -->
         <TextView
             android:id="@+id/statusText"
             android:layout_width="match_parent"
@@ -46,6 +69,7 @@
             android:textColor="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 
+    <!-- ========== 分区标题行："附近设备" + 刷新按钮 ========== -->
     <LinearLayout
         android:id="@+id/sectionRow"
         android:layout_width="0dp"
@@ -59,6 +83,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/header">
 
+        <!-- 计数文字，layout_weight=1 让它吃掉左侧剩余宽度，从而把刷新按钮推到最右 -->
         <TextView
             android:id="@+id/countText"
             android:layout_width="0dp"
@@ -69,6 +94,7 @@
             android:textColor="?attr/colorOnSurface"
             android:textStyle="bold" />
 
+        <!-- 刷新按钮：点了不会重启发现服务，只是把当前列表重排一遍（见 MainActivity） -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/refreshButton"
             style="@style/Widget.Material3.Button.TextButton"
@@ -80,6 +106,7 @@
             app:iconPadding="4dp" />
     </LinearLayout>
 
+    <!-- ========== 主体：设备列表 + 空状态（同一块区域，按可见性切换） ========== -->
     <FrameLayout
         android:id="@+id/contentFrame"
         android:layout_width="0dp"
@@ -89,6 +116,11 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/sectionRow">
 
+        <!--
+          设备列表
+          clipToPadding=false 是刻意的：列表滚动时内容可以画到 paddingTop/Bottom 区域里，
+          首尾项的留白就不会在滚动中途突然"跳"出来，观感更连续。
+        -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/deviceList"
             android:layout_width="match_parent"
@@ -101,6 +133,11 @@
             android:scrollbars="vertical"
             tools:listitem="@layout/item_device" />
 
+        <!--
+          空状态：没有设备时显示，整体居中（layout_gravity=center）。
+          里面的 ProgressBar 是"正在搜索"的转圈提示，
+          MainActivity 会按当前状态决定是显示转圈还是只显示文字。
+        -->
         <LinearLayout
             android:id="@+id/emptyState"
             android:layout_width="match_parent"
@@ -127,6 +164,7 @@
                 android:textAppearance="?attr/textAppearanceTitleMedium"
                 android:textColor="?attr/colorOnSurface" />
 
+            <!-- 副标题：用来解释"为什么搜不到"，例如需连同一 WiFi、需关防火墙 -->
             <TextView
                 android:id="@+id/emptySubtitle"
                 android:layout_width="wrap_content"

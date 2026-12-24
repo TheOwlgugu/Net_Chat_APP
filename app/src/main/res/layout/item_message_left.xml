@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===== 对方消息的气泡布局（靠左，灰色） =====
+
+  MessageAdapter 根据 fromMe 选择布局：
+    fromMe == false  →  本文件（左）
+    fromMe == true   →  item_message_right.xml（右）
+  两者结构几乎一样，只有对齐方式和气泡背景不同，所以分开写而不是用同一份 + 代码改 Gravity。
+
+  同一个气泡里叠了三种内容，按需显示：
+    messageText   文本（type == text 时显示）
+    messageImage  图片（type == image 时显示，XML 默认 gone）
+    messageTime   时间戳（两种类型都显示）
+
+  宽度控制的两个技巧（很关键，否则长消息会占满整行）：
+    1. 内层容器 wrap_content + android:layout_marginEnd="72dp"
+       → 气泡最宽只能到"屏幕宽度 - 72dp"，留出右侧空白，形成"靠左"的观感；
+    2. 文字/图片各自 maxWidth=240dp
+       → 单行很长的文本会自动换行；图片不会超出 240dp 宽、320dp 高。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,6 +26,7 @@
     android:orientation="horizontal"
     android:paddingBottom="8dp">
 
+    <!-- 气泡本体：背景是带圆角的 drawable；marginEnd 制造右侧留白 -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -15,6 +35,8 @@
         android:orientation="vertical"
         android:padding="10dp">
 
+        <!-- 文本消息：MessageAdapter 会用贴图的方式设置文本，
+             maxWidth=240dp 保证它一定在气泡内换行 -->
         <TextView
             android:id="@+id/messageText"
             android:layout_width="wrap_content"
@@ -24,6 +46,12 @@
             android:textSize="16sp"
             tools:text="你好" />
 
+        <!--
+          图片消息：默认 gone，只有收到 type==image 的消息时才 setVisibility(VISIBLE)。
+          adjustViewBounds=true 让 ImageView 的边界跟随图片实际比例变化
+          （配合 fitCenter + maxWidth/maxHeight，效果是"等比缩放到框内"），
+          否则宽高固定后会在大图上留出黑边或压扁变形。
+        -->
         <ImageView
             android:id="@+id/messageImage"
             android:layout_width="wrap_content"
@@ -34,6 +62,7 @@
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
+        <!-- 时间：10sp 的小字，放在气泡内右下 -->
         <TextView
             android:id="@+id/messageTime"
             android:layout_width="wrap_content"

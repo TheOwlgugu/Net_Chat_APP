@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  ===== 自己发出的消息的气泡布局（靠右，主题色背景） =====
+
+  与 item_message_left.xml 结构完全对称，区别只有三处：
+    1. 外层 gravity = end（靠右对齐）
+    2. 内层用 layout_marginStart = 72dp（留左侧空白，而不是右侧）
+    3. 气泡背景 bg_bubble_right（主题主色）+ 文字颜色 colorOnPrimary（主色上的对比色）
+
+  用"另一种颜色"而不是"同一颜色 + 不同对齐"是为了在无障碍和色弱场景下也能区分双方，
+  这也是主流 IM 的通行做法。
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -7,6 +18,7 @@
     android:orientation="horizontal"
     android:paddingBottom="8dp">
 
+    <!-- 气泡本体：marginStart 制造左侧留白；背景是主题色圆角 -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -15,6 +27,7 @@
         android:orientation="vertical"
         android:padding="10dp">
 
+        <!-- 文本；颜色用 colorOnPrimary 保证在主题色底上足够对比 -->
         <TextView
             android:id="@+id/messageText"
             android:layout_width="wrap_content"
@@ -24,6 +37,7 @@
             android:textSize="16sp"
             tools:text="你好" />
 
+        <!-- 图片：默认 gone，收到图片消息才显示；等比缩放并限制在 240x320 内 -->
         <ImageView
             android:id="@+id/messageImage"
             android:layout_width="wrap_content"
@@ -34,6 +48,7 @@
             android:scaleType="fitCenter"
             android:visibility="gone" />
 
+        <!-- 时间戳 -->
         <TextView
             android:id="@+id/messageTime"
             android:layout_width="wrap_content"
